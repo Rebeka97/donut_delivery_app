@@ -143,6 +143,7 @@ class _DonutGrid extends StatelessWidget {
         }
 
         return GridView.builder(
+          padding: const EdgeInsets.only(bottom: AppDimens.spaceS),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             crossAxisSpacing: AppDimens.gridSpacing,
