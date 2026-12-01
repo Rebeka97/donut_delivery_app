@@ -3,6 +3,7 @@ import 'package:donuts_app/components/donut/donut_chip.dart';
 import 'package:donuts_app/components/donut/donut_description_dialog.dart';
 import 'package:donuts_app/components/donut/donut_price.dart';
 import 'package:donuts_app/core/constants/app_colors.dart';
+import 'package:donuts_app/core/constants/app_assets.dart';
 import 'package:donuts_app/core/constants/app_dimens.dart';
 import 'package:donuts_app/core/constants/app_fonts.dart';
 import 'package:donuts_app/core/constants/app_strings.dart';
@@ -29,114 +30,150 @@ class DonutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(AppDimens.radiusCard);
 
-    return Material(
-      elevation: AppDimens.elevation,
-      color: AppColors.cardBackground,
-      shape: RoundedRectangleBorder(borderRadius: borderRadius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        borderRadius: borderRadius,
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Picture(url: donut.picture),
-            Padding(
-              padding: _horizontalPadding,
-              child: Row(
-                children: [
-                  DonutChip(
-                    label: donut.isFilled
-                        ? AppStrings.filled
-                        : AppStrings.notFilled,
-                    active: donut.isFilled,
-                    activeColor: AppColors.pink,
-                  ),
-                  const SizedBox(width: AppDimens.spaceS),
-                  DonutChip(
-                    label: donut.isGlazed
-                        ? AppStrings.glazed
-                        : AppStrings.notGlazed,
-                    active: donut.isGlazed,
-                    activeColor: AppColors.blue,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppDimens.spaceM),
-            Padding(
-              padding: _horizontalPadding,
-              child: Text(
-                donut.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18.5,
-                  fontFamily: AppFonts.poiretOne,
-                ),
-              ),
-            ),
-            InkWell(
-              onTap: () => showDonutDescriptionDialog(context, donut),
-              child: Padding(
-                padding: _horizontalPadding,
-                child: Text(
-                  donut.description,
-                  maxLines: AppDimens.descriptionMaxLines,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w300,
-                    fontSize: 10,
-                    fontFamily: AppFonts.roboto,
-                    color: AppColors.mutedText,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = constraints.maxWidth;
+        final pictureHeight = (cardWidth * 0.68).clamp(150.0, 230.0);
+        final nameSize = cardWidth >= 280
+            ? 24.0
+            : cardWidth >= 220
+            ? 20.0
+            : 17.0;
+        final descriptionSize = cardWidth >= 280
+            ? 12.5
+            : cardWidth >= 220
+            ? 11.5
+            : 10.0;
+        final descriptionLines = cardWidth >= 280 ? 4 : 3;
+
+        return Material(
+          elevation: AppDimens.elevation,
+          color: AppColors.cardBackground,
+          shape: RoundedRectangleBorder(borderRadius: borderRadius),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            borderRadius: borderRadius,
+            onTap: onTap,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Picture(url: donut.picture, height: pictureHeight),
+                Padding(
+                  padding: _horizontalPadding,
+                  child: Row(
+                    children: [
+                      DonutChip(
+                        label: donut.isFilled
+                            ? AppStrings.filled
+                            : AppStrings.notFilled,
+                        active: donut.isFilled,
+                        activeColor: AppColors.pink,
+                      ),
+                      const SizedBox(width: AppDimens.spaceS),
+                      DonutChip(
+                        label: donut.isGlazed
+                            ? AppStrings.glazed
+                            : AppStrings.notGlazed,
+                        active: donut.isGlazed,
+                        activeColor: AppColors.blue,
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: AppDimens.spaceS),
-            Padding(
-              padding: _horizontalPadding,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: DonutPrice(
-                        price: donut.price,
-                        discount: donut.discount,
+                const SizedBox(height: AppDimens.spaceM),
+                Padding(
+                  padding: _horizontalPadding,
+                  child: Text(
+                    donut.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: nameSize,
+                      fontFamily: AppFonts.poiretOne,
+                    ),
+                  ),
+                ),
+                InkWell(
+                  onTap: () => showDonutDescriptionDialog(context, donut),
+                  child: Padding(
+                    padding: _horizontalPadding,
+                    child: Text(
+                      donut.description,
+                      maxLines: descriptionLines,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w300,
+                        fontSize: descriptionSize,
                         fontFamily: AppFonts.roboto,
-                        direction: Axis.horizontal,
-                        alignment: CrossAxisAlignment.center,
+                        color: AppColors.mutedText,
                       ),
                     ),
                   ),
-                  _AddButton(onPressed: onAdd ?? () {}),
-                ],
-              ),
+                ),
+                const SizedBox(height: AppDimens.spaceS),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: AppDimens.spaceM,
+                    right: AppDimens.spaceM,
+                    bottom: AppDimens.spaceM,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: DonutPrice(
+                            price: donut.price,
+                            discount: donut.discount,
+                            fontFamily: AppFonts.roboto,
+                            direction: Axis.horizontal,
+                            alignment: CrossAxisAlignment.center,
+                          ),
+                        ),
+                      ),
+                      _AddButton(onPressed: onAdd ?? () {}),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
 
 class _Picture extends StatelessWidget {
   final String url;
+  final double height;
 
-  const _Picture({required this.url});
+  const _Picture({required this.url, required this.height});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ClipRect(
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: AppDimens.imageHeightFactor,
-          child: Transform.translate(
-            offset: const Offset(0, AppDimens.imageOffsetY),
-            child: Image.network(url, fit: BoxFit.cover),
-          ),
+    final asset = AppAssets.donutPicture(url);
+
+    final image = asset == null
+        ? Image.network(
+            url,
+            fit: BoxFit.contain,
+            webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+          )
+        : Image.asset(asset, fit: BoxFit.contain);
+
+    return SizedBox(
+      width: double.infinity,
+      height: height,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppDimens.radiusCard),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimens.spaceS),
+          child: Transform.scale(scale: 1.25, child: image),
         ),
       ),
     );

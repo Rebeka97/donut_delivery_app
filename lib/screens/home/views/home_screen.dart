@@ -73,22 +73,42 @@ class _DonutGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: AppDimens.gridColumns,
-        crossAxisSpacing: AppDimens.gridSpacing,
-        mainAxisSpacing: AppDimens.gridSpacing,
-        childAspectRatio: AppDimens.gridAspectRatio,
-      ),
-      itemCount: donuts.length,
-      itemBuilder: (context, index) {
-        final donut = donuts[index];
-        return DonutCard(
-          donut: donut,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => DetailsScreen(donut: donut)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = width >= 1100
+            ? 4
+            : width >= 760
+            ? 3
+            : width >= 500
+            ? 2
+            : 1;
+        final aspectRatio = width < 500
+            ? 0.82
+            : width >= 760
+            ? 0.72
+            : 0.68;
+
+        return GridView.builder(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: AppDimens.gridSpacing,
+            mainAxisSpacing: AppDimens.gridSpacing,
+            childAspectRatio: aspectRatio,
           ),
+          itemCount: donuts.length,
+          itemBuilder: (context, index) {
+            final donut = donuts[index];
+            return DonutCard(
+              donut: donut,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DetailsScreen(donut: donut),
+                ),
+              ),
+            );
+          },
         );
       },
     );
