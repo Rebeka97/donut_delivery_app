@@ -83,18 +83,71 @@ class _DonutGrid extends StatelessWidget {
             : width >= 500
             ? 2
             : 1;
-        final aspectRatio = width < 500
-            ? 0.82
-            : width >= 760
-            ? 0.72
-            : 0.68;
+        final cardWidth =
+            (width - AppDimens.gridSpacing * (columns - 1)) / columns;
+        final nameFontSize = (cardWidth * 0.075)
+            .clamp(17.0, 26.0)
+            .toDouble();
+        final descriptionFontSize = (cardWidth * 0.039)
+            .clamp(10.0, 14.0)
+            .toDouble();
+        final textWidth = cardWidth - AppDimens.spaceM * 2;
+        final textDirection = Directionality.of(context);
+        final textScaler = MediaQuery.textScalerOf(context);
+        final pictureHeight = (cardWidth * 0.68)
+            .clamp(150.0, 230.0)
+            .toDouble();
+
+        double measureText(String text, TextStyle style, {int? maxLines}) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: style),
+            textDirection: textDirection,
+            textScaler: textScaler,
+            maxLines: maxLines,
+            ellipsis: maxLines == null ? null : '\u2026',
+          )..layout(maxWidth: textWidth);
+          return painter.height;
+        }
+
+        var cardHeight = 1.0;
+        for (final donut in donuts) {
+          final nameHeight = measureText(
+            donut.name,
+            TextStyle(
+              fontFamily: AppFonts.poiretOne,
+              fontSize: nameFontSize,
+              fontWeight: FontWeight.bold,
+            ),
+            maxLines: 2,
+          );
+          final descriptionHeight = measureText(
+            donut.description,
+            TextStyle(
+              fontFamily: AppFonts.roboto,
+              fontSize: descriptionFontSize,
+              fontWeight: FontWeight.w300,
+            ),
+          );
+          final contentHeight =
+              pictureHeight +
+              28 +
+              AppDimens.spaceM +
+              nameHeight +
+              5 +
+              descriptionHeight +
+              AppDimens.spaceS +
+              AppDimens.addButtonSize +
+              AppDimens.spaceM +
+              AppDimens.spaceHuge;
+          if (contentHeight > cardHeight) cardHeight = contentHeight;
+        }
 
         return GridView.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             crossAxisSpacing: AppDimens.gridSpacing,
             mainAxisSpacing: AppDimens.gridSpacing,
-            childAspectRatio: aspectRatio,
+            mainAxisExtent: cardHeight,
           ),
           itemCount: donuts.length,
           itemBuilder: (context, index) {

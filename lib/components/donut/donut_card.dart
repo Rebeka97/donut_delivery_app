@@ -34,17 +34,8 @@ class DonutCard extends StatelessWidget {
       builder: (context, constraints) {
         final cardWidth = constraints.maxWidth;
         final pictureHeight = (cardWidth * 0.68).clamp(150.0, 230.0);
-        final nameSize = cardWidth >= 280
-            ? 24.0
-            : cardWidth >= 220
-            ? 20.0
-            : 17.0;
-        final descriptionSize = cardWidth >= 280
-            ? 12.5
-            : cardWidth >= 220
-            ? 11.5
-            : 10.0;
-        final descriptionLines = cardWidth >= 280 ? 4 : 3;
+        final nameSize = (cardWidth * 0.075).clamp(17.0, 26.0);
+        final descriptionSize = (cardWidth * 0.039).clamp(10.0, 14.0);
 
         return Material(
           elevation: AppDimens.elevation,
@@ -55,6 +46,7 @@ class DonutCard extends StatelessWidget {
             borderRadius: borderRadius,
             onTap: onTap,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _Picture(url: donut.picture, height: pictureHeight),
@@ -94,14 +86,13 @@ class DonutCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 5),
                 InkWell(
                   onTap: () => showDonutDescriptionDialog(context, donut),
                   child: Padding(
                     padding: _horizontalPadding,
                     child: Text(
                       donut.description,
-                      maxLines: descriptionLines,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.w300,
                         fontSize: descriptionSize,
@@ -111,6 +102,7 @@ class DonutCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                const Spacer(),
                 const SizedBox(height: AppDimens.spaceS),
                 Padding(
                   padding: EdgeInsets.only(
